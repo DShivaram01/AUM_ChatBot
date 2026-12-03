@@ -5,6 +5,11 @@ dependencies:
   - python=3.11.15
   - pip
   - faiss=1.8.0
+  # Node/npm for the Electron desktop client, installed here rather than
+  # assumed system-wide: lab workstations without admin/sudo access can't
+  # always install Node globally, but conda installs into the user's own
+  # env with no elevated privileges needed.
+  - nodejs=20.19.6
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu124
       - torch==2.6.0+cu124
