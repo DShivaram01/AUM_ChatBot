@@ -7,6 +7,6 @@ if conda env list | awk '{print $1}' | grep -qx aum_chatbot; then
 else
   conda env create --name aum_chatbot --file "$ROOT/environment.yml"
 fi
-(cd "$ROOT/desktop/client" && npm ci)
+(cd "$ROOT/desktop/client" && conda run --no-capture-output --name aum_chatbot npm ci)
 mkdir -p "$ROOT/data/emb_store" "$ROOT/data/scratch" "$ROOT/logs"
 echo "Setup complete. Run scripts/verify_install.sh."

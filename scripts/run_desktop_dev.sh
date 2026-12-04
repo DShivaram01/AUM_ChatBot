@@ -2,4 +2,4 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT/desktop/client"
-exec npm start
+exec conda run --no-capture-output --name aum_chatbot npm start
