@@ -8,8 +8,10 @@ dependencies:
   # Node/npm for the Electron desktop client, installed here rather than
   # assumed system-wide: lab workstations without admin/sudo access can't
   # always install Node globally, but conda installs into the user's own
-  # env with no elevated privileges needed.
-  - nodejs=20.19.6
+  # env with no elevated privileges needed. >=22.12 to satisfy
+  # electron-builder's @electron/rebuild / node-abi engine requirement
+  # (npm warns EBADENGINE below that, and `npm run dist` packaging can fail).
+  - nodejs=22.23.5
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu124
       - torch==2.6.0+cu124
