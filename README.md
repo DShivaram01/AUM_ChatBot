@@ -26,18 +26,22 @@ terminal `bash scripts/run_desktop_dev.sh`.
 
 The API runs at http://127.0.0.1:8000. First launch downloads Hugging Face models and creates local ignored retrieval indexes.
 
-### Feedback Google Sheet (optional, per machine)
+### Feedback Google Sheet
 
-Thumbs-up/down feedback is always logged locally. To also send it to the
-project's Google Sheet, put the Apps Script URL in a file outside the repo
-(never commit it; it is the only thing protecting writes to the sheet):
+Thumbs-up/down feedback is always logged locally, and is also sent to the
+project's Google Sheet. The sheet's webhook URL is in
+`scripts/lab_feedback.env`, which `run_api.sh` (and so the dock launcher)
+reads on startup; tests and other direct Python runs don't read it.
 
-    mkdir -p ~/.config/aum-chatbot
-    echo 'GOOGLE_SHEETS_WEBHOOK_URL=<url>' > ~/.config/aum-chatbot/env
-    chmod 600 ~/.config/aum-chatbot/env
+That URL is committed on purpose for the pilot, which makes it public:
+anyone who reads this repo can post rows to the sheet. Planned replacement:
+an admin-installed relay that keeps the URL in a root-only file. Until then,
+to revoke a leaked URL, archive the deployment (Apps Script > Deploy > Manage
+deployments) and commit the new URL.
 
-`run_api.sh` (and so the dock launcher) reads this file on startup; restart
-the server after changing it.
+To override it on one machine, or turn it off with an empty value, put
+`GOOGLE_SHEETS_WEBHOOK_URL=...` in `~/.config/aum-chatbot/env`; that file
+is read after `lab_feedback.env`. Restart the server after changing either.
 
 No Hugging Face login is needed for the default models; they are public.
 If you switch `LLM_ID` in config.py to a gated model, `verify_install.sh`
