@@ -14,11 +14,13 @@ dependencies:
   - nodejs=22.23.5
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu124
-      # faiss=1.8.0 (conda-forge) is built against numpy<2.0 and segfaults/
-      # import-errors on numpy 2.x ("_ARRAY_API not found"). conda's own
-      # solve respects that constraint, but none of the packages below pin
-      # numpy, so pip would otherwise install the latest numpy 2.x on top
-      # and silently break faiss. Pin it here too so pip doesn't undo it.
+      # faiss=1.8.0 (conda-forge) is built against numpy<2.0 and fails on
+      # import with numpy 2.x ("_ARRAY_API not found"). conda's own solve
+      # respects that, but pip doesn't see conda's constraints and nothing
+      # below caps numpy (gradio/pandas/transformers all accept 2.x), so pip
+      # would install the newest numpy 2.x and break faiss. 1.26.4 is the
+      # final 1.x release. Alternative: faiss>=1.9 has numpy-2 builds, but
+      # that changes the FAISS version used for reproduction.
       - numpy==1.26.4
       - torch==2.6.0+cu124
       - torchvision==0.21.0+cu124
