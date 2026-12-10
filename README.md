@@ -10,9 +10,10 @@ the desktop client are installed into the `aum_chatbot` conda env itself
 
 1. git clone -c advice.detachedHead=false --branch lab-v1 https://github.com/DShivaram01/AUM_ChatBot.git
 2. cd AUM_ChatBot
-3. bash scripts/setup_lab.sh
-4. bash scripts/verify_install.sh
-5. bash scripts/install_launcher.sh
+3. git describe --tags
+4. bash scripts/setup_lab.sh
+5. bash scripts/verify_install.sh
+6. bash scripts/install_launcher.sh
 
 Step 5 adds an "AUM Chatbot" icon to the dock and the applications menu (no
 sudo). Clicking it starts the API server in the background if it isn't
