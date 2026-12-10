@@ -367,6 +367,22 @@ def _has_cos_person_intent(query: str) -> bool:
     )
 
 
+# Exact words only: unlike _is_cos_intent_token there is no person match to
+# back this up, and fuzzy matching would let "cost"/"lap" through.
+_COS_LISTING_WORDS = {
+    "project", "projects", "research", "symposium", "abstract", "abstracts",
+    "poster", "posters", "presenter", "presenters", "mentor", "mentors",
+    "paper", "papers",
+}
+
+
+def _is_cos_listing_request(query: str, qinfo: dict) -> bool:
+    if not (qinfo.get("dept_hint") or qinfo.get("year_hint")):
+        return False
+    tokens = set(re.findall(r"[a-z]+", query.lower()))
+    return bool(tokens & _COS_LISTING_WORDS) and not tokens & _GENERAL_TASK_WORDS
+
+
 def _has_reliable_aum_evidence(query: str) -> bool:
     normalized = " ".join(re.findall(r"[a-z]+", query.lower()))
     return "aum" in normalized.split() or "auburn montgomery" in normalized
@@ -454,6 +470,17 @@ def classify_topic(query: str, embedder, cos_index, H_index, housing_ok: bool,
 
     if qinfo.get("person_hints") and routing_path is not None:
         routing_path.append("person-intent gate rejected")
+
+    # The Mistral router labels some of these general_aum ("department" reads
+    # as university info), which the AUM-evidence gate then turns into general.
+    if _is_cos_listing_request(query, qinfo):
+        if routing_path is not None:
+            routing_path.append("department/year filter with COS listing intent")
+        logger.info(
+            f"[classify_topic] fp={query_fingerprint(query)} -> cos "
+            f"(dept={qinfo.get('dept_hint')}, year={qinfo.get('year_hint')})"
+        )
+        return "cos"
 
     if llm_tok is not None and llm_model is not None:
         try:
