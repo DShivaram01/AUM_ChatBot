@@ -8,7 +8,7 @@ Only Conda/Miniforge is required on the machine beforehand -- Node/npm for
 the desktop client are installed into the `aum_chatbot` conda env itself
 (see environment.yml), so no system-wide/admin install is needed for them.
 
-1. git clone https://github.com/DShivaram01/AUM_ChatBot.git
+1. git clone -c advice.detachedHead=false --branch lab-v1 https://github.com/DShivaram01/AUM_ChatBot.git
 2. cd AUM_ChatBot
 3. bash scripts/setup_lab.sh
 4. bash scripts/verify_install.sh
