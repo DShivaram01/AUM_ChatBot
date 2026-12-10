@@ -12,10 +12,36 @@ the desktop client are installed into the `aum_chatbot` conda env itself
 2. cd AUM_ChatBot
 3. bash scripts/setup_lab.sh
 4. bash scripts/verify_install.sh
-5. bash scripts/run_api.sh
-6. In another terminal: bash scripts/run_desktop_dev.sh
+5. bash scripts/install_launcher.sh
+
+Step 5 adds an "AUM Chatbot" icon to the dock and the applications menu (no
+sudo). Clicking it starts the API server in the background if it isn't
+already running, waits for it, and opens the desktop app; the server keeps
+running after the window closes, so the next launch is instant. Server output
+goes to `logs/api_server.log`. Re-run step 5 if you move or re-clone the
+folder, since the icon points at this folder's path.
+
+To run the pieces by hand instead: `bash scripts/run_api.sh`, then in another
+terminal `bash scripts/run_desktop_dev.sh`.
 
 The API runs at http://127.0.0.1:8000. First launch downloads Hugging Face models and creates local ignored retrieval indexes.
+
+### Feedback Google Sheet
+
+Thumbs-up/down feedback is always logged locally, and is also sent to the
+project's Google Sheet. The sheet's webhook URL is in
+`scripts/lab_feedback.env`, which `run_api.sh` (and so the dock launcher)
+reads on startup; tests and other direct Python runs don't read it.
+
+That URL is committed on purpose for the pilot, which makes it public:
+anyone who reads this repo can post rows to the sheet. Planned replacement:
+an admin-installed relay that keeps the URL in a root-only file. Until then,
+to revoke a leaked URL, archive the deployment (Apps Script > Deploy > Manage
+deployments) and commit the new URL.
+
+To override it on one machine, or turn it off with an empty value, put
+`GOOGLE_SHEETS_WEBHOOK_URL=...` in `~/.config/aum-chatbot/env`; that file
+is read after `lab_feedback.env`. Restart the server after changing either.
 
 No Hugging Face login is needed for the default models; they are public.
 If you switch `LLM_ID` in config.py to a gated model, `verify_install.sh`
