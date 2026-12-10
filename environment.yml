@@ -5,8 +5,23 @@ dependencies:
   - python=3.11.15
   - pip
   - faiss=1.8.0
+  # Node/npm for the Electron desktop client, installed here rather than
+  # assumed system-wide: lab workstations without admin/sudo access can't
+  # always install Node globally, but conda installs into the user's own
+  # env with no elevated privileges needed. >=22.12 to satisfy
+  # electron-builder's @electron/rebuild / node-abi engine requirement
+  # (npm warns EBADENGINE below that, and `npm run dist` packaging can fail).
+  - nodejs=22.23.5
   - pip:
       - --extra-index-url https://download.pytorch.org/whl/cu124
+      # faiss=1.8.0 (conda-forge) is built against numpy<2.0 and fails on
+      # import with numpy 2.x ("_ARRAY_API not found"). conda's own solve
+      # respects that, but pip doesn't see conda's constraints and nothing
+      # below caps numpy (gradio/pandas/transformers all accept 2.x), so pip
+      # would install the newest numpy 2.x and break faiss. 1.26.4 is the
+      # final 1.x release. Alternative: faiss>=1.9 has numpy-2 builds, but
+      # that changes the FAISS version used for reproduction.
+      - numpy==1.26.4
       - torch==2.6.0+cu124
       - torchvision==0.21.0+cu124
       - transformers==4.46.3
