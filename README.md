@@ -12,10 +12,32 @@ the desktop client are installed into the `aum_chatbot` conda env itself
 2. cd AUM_ChatBot
 3. bash scripts/setup_lab.sh
 4. bash scripts/verify_install.sh
-5. bash scripts/run_api.sh
-6. In another terminal: bash scripts/run_desktop_dev.sh
+5. bash scripts/install_launcher.sh
+
+Step 5 adds an "AUM Chatbot" icon to the dock and the applications menu (no
+sudo). Clicking it starts the API server in the background if it isn't
+already running, waits for it, and opens the desktop app; the server keeps
+running after the window closes, so the next launch is instant. Server output
+goes to `logs/api_server.log`. Re-run step 5 if you move or re-clone the
+folder, since the icon points at this folder's path.
+
+To run the pieces by hand instead: `bash scripts/run_api.sh`, then in another
+terminal `bash scripts/run_desktop_dev.sh`.
 
 The API runs at http://127.0.0.1:8000. First launch downloads Hugging Face models and creates local ignored retrieval indexes.
+
+### Feedback Google Sheet (optional, per machine)
+
+Thumbs-up/down feedback is always logged locally. To also send it to the
+project's Google Sheet, put the Apps Script URL in a file outside the repo
+(never commit it; it is the only thing protecting writes to the sheet):
+
+    mkdir -p ~/.config/aum-chatbot
+    echo 'GOOGLE_SHEETS_WEBHOOK_URL=<url>' > ~/.config/aum-chatbot/env
+    chmod 600 ~/.config/aum-chatbot/env
+
+`run_api.sh` (and so the dock launcher) reads this file on startup; restart
+the server after changing it.
 
 No Hugging Face login is needed for the default models; they are public.
 If you switch `LLM_ID` in config.py to a gated model, `verify_install.sh`
